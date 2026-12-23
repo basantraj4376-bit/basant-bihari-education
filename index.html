@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basant Bihari Education - Official Student Portal</title>
+  <meta name="description" content="Basant Bihari Education official website. Login for video lectures, PDF notes, study materials, and live notices." />
+  <meta name="keywords" content="Basant Bihari Education, basant-bihari-education, student portal, PDF notes, video lectures" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Basant Bihari Education - Official Student Portal" />
+  <meta property="og:description" content="Official student portal of Basant Bihari Education for video lectures, PDF notes, study materials, and live notices." />
+  <meta property="og:type" content="website" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --brand-color: #4f46e5;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .brand-bg {
+      background-color: var(--brand-color);
+    }
+    .brand-text {
+      color: var(--brand-color);
+    }
+    .brand-border {
+      border-color: var(--brand-color);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .font-large {
+      font-size: 1.125rem;
+    }
+    .font-large h1, .font-large h2, .font-large h3 {
+      line-height: 1.3;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 20px;
+        background: white;
+        color: black;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Global Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo & Name -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="nav-logo-wrap" class="w-10 h-10 rounded-xl brand-bg text-white font-extrabold flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+          <span id="nav-logo-fallback" class="text-sm tracking-tight">BB</span>
+          <img id="nav-logo-img" src="" alt="Brand Logo" class="hidden w-full h-full object-cover" />
+        </div>
+        <div class="min-w-0">
+          <h1 id="nav-site-name" class="font-extrabold text-base sm:text-lg leading-tight truncate">Basant Bihari Education</h1>
+          <p id="nav-site-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Secure Digital Learning Portal</p>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Theme Toggle -->
+        <button id="btn-theme-toggle" type="button" title="Toggle Dark/Light Mode" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-base transition">
+          🌓
+        </button>
+
+        <!-- Guest: Subtle Admin Panel Button -->
+        <button id="btn-open-admin-login" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          Admin
+        </button>
+
+        <!-- Admin Preview Toggle (Shown only when Admin is logged in) -->
+        <button id="btn-admin-preview-toggle" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 hover:opacity-90 transition">
+          👁 Preview as Student
+        </button>
+
+        <!-- Logout Button (Shown when Student or Admin is logged in) -->
+        <button id="btn-global-logout" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-900/60 transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Maintenance Mode Banner (Shown to Students/Guests when active) -->
+  <div id="maintenance-banner" class="hidden bg-amber-500 text-slate-950 text-xs sm:text-sm font-semibold text-center py-2.5 px-4">
+    ⚠️ Portal Maintenance Mode is active. Some study materials may be temporarily updated by Admin.
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. PUBLIC / GUEST VIEW (STRICTLY LOGIN + LIVE NOTICE BOARD ONLY)      -->
+  <!-- ===================================================================== -->
+  <main id="view-guest" class="max-w-4xl mx-auto px-4 py-8 sm:py-12">
+    <!-- Hero Heading -->
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 mb-3">
+        🎓 Official Student Portal
+      </span>
+      <h2 id="guest-hero-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-2">
+        Welcome to Basant Bihari Education
+      </h2>
+      <p id="guest-hero-subtitle" class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+        Sign in with your student account to unlock video lectures, downloadable PDF notes, photos, and AI study support.
+      </p>
+    </div>
+
+    <!-- Centered Student Login / Create Account Card -->
+    <div class="max-w-md mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-lg shadow-slate-200/60 dark:shadow-none border border-slate-200 dark:border-slate-800 p-6 sm:p-7 mb-10">
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-6">
+        <button id="tab-student-login" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white transition">
+          Student Login
+        </button>
+        <button id="tab-student-signup" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 transition">
+          Create Account
+        </button>
+      </div>
+
+      <!-- Student Login Form -->
+      <form id="form-student-login" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Gmail or Mobile Number</label>
+          <input id="login-identifier" type="text" required placeholder="Enter your Gmail or Mobile" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+          <input id="login-password" type="password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl brand-bg text-white font-bold text-sm shadow-md hover:opacity-95 active:scale-[0.99] transition">
+          Login to Student Portal →
+        </button>
+      </form>
+
+      <!-- Student Sign Up Form -->
+      <form id="form-student-signup" class="hidden space-y-4">
+        <div id="signup-disabled-msg" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200 font-medium">
+          New student registrations are currently paused by Admin.
+        </div>
+        <div id="signup-fields-wrap" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Full Name</label>
+            <input id="signup-name" type="text" required placeholder="e.g. Rahul Kumar" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Gmail or Mobile Number</label>
+            <input id="signup-identifier" type="text" required placeholder="e.g. student@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Create Password</label>
+            <input id="signup-password" type="password" required minlength="4" placeholder="Minimum 4 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl brand-bg text-white font-bold text-sm shadow-md hover:opacity-95 active:scale-[0.99] transition">
+            Create Free Student Account
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Live Notice Board (Publicly Visible) -->
+    <section class="max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <h3 class="font-bold text-base sm:text-lg">Live Notice Board</h3>
+        </div>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          Updated Live
+        </span>
+      </div>
+      <div id="guest-notices-list" class="space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-400 dark:text-slate-500 mt-10">
+      © <span id="footer-year"></span> <span id="footer-brand-name">Basant Bihari Education</span>. All rights reserved.
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 2. LOGGED-IN STUDENT PORTAL (STRICTLY READ-ONLY FOR CONTENT)          -->
+  <!-- ===================================================================== -->
+  <main id="view-student" class="hidden max-w-6xl mx-auto px-4 py-6">
+    <!-- Welcome Banner -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div>
+        <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Student Portal Active</p>
+        <h2 class="text-lg sm:text-xl font-extrabold">Welcome, <span id="student-welcome-name">Student</span> 👋</h2>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-200/60 dark:border-emerald-800/50">
+          Read-Only Access
+        </span>
+      </div>
+    </div>
+
+    <!-- Student Navigation Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+      <button data-st-tab="videos" class="st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap brand-bg text-white shadow-sm transition">
+        🎬 Video Lectures
+      </button>
+      <button data-st-tab="docs" class="st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition">
+        📄 PDFs & Photos
+      </button>
+      <button data-st-tab="notices" class="st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition">
+        📢 Notices
+      </button>
+      <button data-st-tab="help" class="st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition">
+        🤖 Help & AI Bot
+      </button>
+      <button data-st-tab="settings" class="st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition">
+        ⚙️ Settings
+      </button>
+    </div>
+
+    <!-- Tab 1: Video Lectures -->
+    <section id="st-panel-videos" class="st-panel space-y-4">
+      <div id="student-videos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- Tab 2: PDFs & Photos -->
+    <section id="st-panel-docs" class="st-panel hidden space-y-4">
+      <div id="student-docs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Tab 3: Notices -->
+    <section id="st-panel-notices" class="st-panel hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+        <h3 class="font-bold text-base sm:text-lg mb-4">📢 Official Notices</h3>
+        <div id="student-notices-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Help & AI Bot -->
+    <section id="st-panel-help" class="st-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Interactive Study & Portal Helper Bot -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col h-[430px]">
+        <div class="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800 mb-3">
+          <span class="w-8 h-8 rounded-xl brand-bg text-white flex items-center justify-center text-sm">🤖</span>
+          <div>
+            <h3 class="font-bold text-sm">Basant Bihari AI Study Helper</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Ask about videos, PDFs, downloads, or study tips</p>
+          </div>
+        </div>
+        <div id="ai-chat-messages" class="flex-1 overflow-y-auto space-y-3 pr-1 text-xs sm:text-sm">
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 max-w-[85%]">
+            Namaste! Main aapka Basant Bihari Education AI Helper hoon. Aap mujhse video lectures, PDF download, print, ya study tips ke baare me puch sakte hain.
+          </div>
+        </div>
+        <form id="form-ai-chat" class="mt-3 flex gap-2">
+          <input id="ai-chat-input" type="text" required placeholder="Type your question..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl brand-bg text-white font-bold text-xs sm:text-sm">Send</button>
+        </form>
+      </div>
+
+      <!-- Submit Doubt / Feedback to Admin -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-bold text-base mb-1">📩 Send Doubt or Feedback to Admin</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Your message is sent securely to the Basant Bihari Education Admin team.</p>
+        <form id="form-student-feedback" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Category</label>
+            <select id="fb-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="Study Doubt">Study Doubt</option>
+              <option value="Request Notes/Video">Request Notes / Video</option>
+              <option value="Technical Issue">Technical Issue</option>
+              <option value="Feedback">General Feedback</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Message</label>
+            <textarea id="fb-message" rows="5" required placeholder="Write your doubt or feedback clearly..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl brand-bg text-white font-bold text-sm shadow-sm hover:opacity-95 transition">
+            Submit to Admin
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab 5: Student Settings (NEW) -->
+    <section id="st-panel-settings" class="st-panel hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Profile & Password -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-5">
+          <div>
+            <h3 class="font-bold text-base mb-1">👤 Account & Profile</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Account ID: <span id="st-set-identifier" class="font-semibold text-slate-700 dark:text-slate-200">-</span></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Joined: <span id="st-set-joined" class="font-semibold text-slate-700 dark:text-slate-200">-</span></p>
+          </div>
+
+          <form id="form-st-update-profile" class="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Display Name</label>
+              <input id="st-set-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">New Password (leave blank to keep current)</label>
+              <input id="st-set-password" type="password" minlength="4" placeholder="Enter new password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl brand-bg text-white font-bold text-sm">
+              Save Account Changes
+            </button>
+          </form>
+        </div>
+
+        <!-- Display & Session Preferences -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-5">
+          <h3 class="font-bold text-base">🎨 Reading & Display Preferences</h3>
+
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div>
+              <p class="text-sm font-semibold">Dark / Light Theme</p>
+              <p class="text-xs text-slate-500">Switch comfortable reading mode</p>
+            </div>
+            <button id="st-btn-toggle-theme" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">
+              Toggle Theme
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div>
+              <p class="text-sm font-semibold">Reading Font Size</p>
+              <p class="text-xs text-slate-500">Adjust text size for notes & notices</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="st-font-normal" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold brand-bg text-white">Normal</button>
+              <button id="st-font-large" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-800">Large</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button id="st-btn-logout" type="button" class="w-full py-2.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-sm hover:bg-rose-500/25 transition">
+              Logout from Student Portal
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 3. ADMIN STUDIO (CMS & CLOUD CONTROL PANEL)                           -->
+  <!-- ===================================================================== -->
+  <main id="view-admin" class="hidden max-w-6xl mx-auto px-4 py-6">
+    <!-- Admin Header & Live Cloud Status -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">Admin Studio</span>
+          <span id="cloud-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
+            ⏳ Connecting Cloud...
+          </span>
+        </div>
+        <h2 class="text-lg sm:text-xl font-extrabold mt-1">Basant Bihari Education CMS</h2>
+      </div>
+    </div>
+
+    <!-- Analytics Summary Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Students</p>
+        <p id="stat-students" class="text-2xl font-extrabold brand-text mt-1">0</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Materials</p>
+        <p id="stat-media" class="text-2xl font-extrabold brand-text mt-1">0</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Active Notices</p>
+        <p id="stat-notices" class="text-2xl font-extrabold brand-text mt-1">0</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Pending Reports</p>
+        <p id="stat-reports" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">0</p>
+      </div>
+    </div>
+
+    <!-- Admin Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+      <button data-ad-tab="media" class="ad-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap brand-bg text-white shadow-sm">
+        📤 Media Uploader
+      </button>
+      <button data-ad-tab="notices" class="ad-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+        📢 Notices
+      </button>
+      <button data-ad-tab="students" class="ad-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+        🎓 Students
+      </button>
+      <button data-ad-tab="feedback" class="ad-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+        🚩 Feedback & AI
+      </button>
+      <button data-ad-tab="site" class="ad-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+        🎨 Site & Theme
+      </button>
+      <button data-ad-tab="settings" class="ad-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+        ⚙️ Settings
+      </button>
+    </div>
+
+    <!-- Admin Tab 1: Media Uploader -->
+    <section id="ad-panel-media" class="ad-panel space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-bold text-base mb-4">Add Video, PDF Note, or Photo</h3>
+        <form id="form-admin-media" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Material Type</label>
+            <select id="media-type" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="video">Video Lecture (YouTube / Drive / Link)</option>
+              <option value="pdf">PDF Note (Link or File &lt; 700KB)</option>
+              <option value="photo">Photo / Diagram (Auto-Compressed)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Title</label>
+            <input id="media-title" type="text" required placeholder="e.g. Class 12 Physics Chapter 1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1">Short Description</label>
+            <input id="media-desc" type="text" placeholder="Optional chapter summary or instructions" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Direct URL (YouTube / Google Drive / PDF Link)</label>
+            <input id="media-url" type="url" placeholder="https://youtube.com/... or https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">OR Upload File (Photos auto-compress &lt; 250KB)</label>
+            <input id="media-file" type="file" accept="image/*,.pdf,video/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-indigo-600 file:text-white file:font-semibold" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl brand-bg text-white font-bold text-sm shadow-sm hover:opacity-95 transition">
+              Publish to Student Portal
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-bold text-base mb-4">Published Materials</h3>
+        <div id="admin-media-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Admin Tab 2: Notices -->
+    <section id="ad-panel-notices" class="ad-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-bold text-base mb-3">Publish or Edit Notice</h3>
+        <form id="form-admin-notice" class="space-y-3">
+          <input id="notice-edit-id" type="hidden" value="" />
+          <textarea id="notice-text" rows="3" required placeholder="Write an important announcement for students..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input id="notice-pinned" type="checkbox" class="rounded text-indigo-600" />
+              📌 Pin to top
+            </label>
+            <button id="btn-notice-submit" type="submit" class="px-5 py-2 rounded-xl brand-bg text-white font-bold text-xs sm:text-sm">
+              Publish Notice
+            </button>
+            <button id="btn-notice-cancel" type="button" class="hidden px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">
+              Cancel Edit
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-bold text-base mb-4">All Notices</h3>
+        <div id="admin-notices-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Admin Tab 3: Students -->
+    <section id="ad-panel-students" class="ad-panel hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-bold text-base mb-4">Registered Students</h3>
+        <div id="admin-students-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Admin Tab 4: Feedback & AI Reports -->
+    <section id="ad-panel-feedback" class="ad-panel hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="font-bold text-base mb-4">Student Doubts & Feedback Inbox</h3>
+        <div id="admin-feedback-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Admin Tab 5: Site & Theme -->
+    <section id="ad-panel-site" class="ad-panel hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-5">
+        <h3 class="font-bold text-base">Branding, Logo & Theme Customizer</h3>
+        <form id="form-admin-site" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Site Name</label>
+            <input id="ed-site-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Site Subtitle</label>
+            <input id="ed-site-subtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Guest Hero Title</label>
+            <input id="ed-hero-title" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Guest Hero Subtitle</label>
+            <input id="ed-hero-subtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Primary Theme Color</label>
+            <div class="flex items-center gap-3">
+              <input id="ed-theme-color" type="color" value="#4f46e5" class="w-12 h-10 rounded-xl cursor-pointer border-0 bg-transparent" />
+              <span id="ed-theme-hex" class="text-xs font-mono text-slate-500">#4f46e5</span>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Upload Custom Logo (Auto-Compressed &lt; 150KB)</label>
+            <div class="flex items-center gap-3">
+              <img id="ed-logo-preview" src="" alt="Logo Preview" class="hidden w-10 h-10 rounded-xl object-cover border border-slate-200 dark:border-slate-700" />
+              <input id="ed-logo-file" type="file" accept="image/*" class="flex-1 text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white" />
+              <button id="btn-remove-logo" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold shrink-0">Remove</button>
+            </div>
+          </div>
+          <div class="sm:col-span-2 pt-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl brand-bg text-white font-bold text-sm shadow-sm">
+              Save & Sync Branding to All Devices
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Admin Tab 6: Settings (NEW) -->
+    <section id="ad-panel-settings" class="ad-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Security & Access Controls -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-5">
+          <h3 class="font-bold text-base">🔐 Security & Access Controls</h3>
+
+          <!-- Change Admin Password -->
+          <form id="form-admin-password" class="space-y-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <label class="block text-xs font-semibold">Change Admin Password (Synced to Cloud)</label>
+            <div class="flex gap-2">
+              <input id="ad-new-password" type="password" required minlength="6" placeholder="New Admin Password (min 6 chars)" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              <button type="submit" class="px-4 py-2 rounded-xl brand-bg text-white font-bold text-xs shrink-0">Update</button>
+            </div>
+          </form>
+
+          <!-- Allow New Signups Toggle -->
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold">Allow New Student Signups</p>
+              <p class="text-xs text-slate-500">Turn OFF to block new registrations</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="toggle-allow-signups" type="checkbox" class="sr-only peer" checked />
+              <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-checked:bg-indigo-600 rounded-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+            </label>
+          </div>
+
+          <!-- Maintenance Mode Toggle -->
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold">Maintenance Mode</p>
+              <p class="text-xs text-slate-500">Shows maintenance banner to students</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="toggle-maintenance" type="checkbox" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-checked:bg-amber-500 rounded-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+            </label>
+          </div>
+
+          <!-- Data Backup & Cache -->
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-2">
+            <button id="btn-export-backup" type="button" class="px-4 py-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold text-xs">
+              ⬇️ Export JSON Backup
+            </button>
+            <button id="btn-clear-cache" type="button" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-xs">
+              🗑️ Clear Local Cache
+            </button>
+          </div>
+        </div>
+
+        <!-- Cloud Sync Configuration -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60">
+            <h3 class="font-bold text-sm text-emerald-800 dark:text-emerald-300 mb-1">☁️ Firebase Cloud Sync</h3>
+            <p class="text-xs text-emerald-700 dark:text-emerald-400">
+              Connected Project ID: <span id="active-project-id" class="font-mono font-bold">basant-bihari-education-2f37c</span>
+            </p>
+            <p class="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 mt-1">
+              Pre-configured permanently for Neocities, GitHub Pages & Netlify. You can override with custom JSON below if needed.
+            </p>
+          </div>
+
+          <textarea id="cloud-config-input" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-save-cloud-config" type="button" class="px-4 py-2.5 rounded-xl brand-bg text-white font-bold text-xs">
+              Save & Reconnect Cloud
+            </button>
+            <button id="btn-reset-cloud-config" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">
+              Reset to Default Config
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (ADMIN LOGIN, MEDIA VIEWER / PRINT, CUSTOM CONFIRM)            -->
+  <!-- ===================================================================== -->
+
+  <!-- Admin Login Modal -->
+  <div id="modal-admin-login" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-lg">🔐 Admin Studio Login</h3>
+        <button id="btn-close-admin-modal" type="button" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <form id="form-admin-login" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Admin Username</label>
+          <input id="admin-username" type="text" required placeholder="Enter Admin Username" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Admin Password</label>
+          <input id="admin-password" type="password" required placeholder="Enter Admin Password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl brand-bg text-white font-bold text-sm">
+          Unlock Admin Studio
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Media Viewer & Print Modal -->
+  <div id="modal-media-viewer" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <h3 id="viewer-title" class="font-bold text-sm sm:text-base truncate">Document Preview</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-viewer-print" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">🖨️ Print / Save PDF</button>
+          <a id="btn-viewer-download" href="#" download class="px-3 py-1.5 rounded-lg brand-bg text-white text-xs font-bold">⬇️ Download</a>
+          <button id="btn-close-viewer" type="button" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm">✕</button>
+        </div>
+      </div>
+      <div id="print-area" class="p-4 overflow-y-auto flex-1 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950">
+        <!-- Dynamic preview content -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Modular SDK v11.6.1 & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. PERMANENT FIREBASE CONFIG & APP STATE
+    // =========================================================================
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCOLT-dpIIOoMNPYoBvpTg4GW94f81dBZc",
+      authDomain: "basant-bihari-education-2f37c.firebaseapp.com",
+      projectId: "basant-bihari-education-2f37c",
+      storageBucket: "basant-bihari-education-2f37c.firebasestorage.app",
+      messagingSenderId: "423377171381",
+      appId: "1:423377171381:web:d1c1864b9c7fe8684e1ffc"
+    };
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "basant-bihari-education";
+    const IDB_NAME = "BasantBihariEduCache";
+    const IDB_STORE = "kv";
+
+    let db = null;
+    let auth = null;
+    let cloudReady = false;
+    let unsubscribers = [];
+
+    // Default in-memory state (synced with Firestore & IndexedDB cache)
+    const appData = {
+      site: {
+        name: "Basant Bihari Education",
+        subtitle: "Secure Digital Learning Portal",
+        heroTitle: "Welcome to Basant Bihari Education",
+        heroSubtitle: "Sign in with your student account to unlock video lectures, downloadable PDF notes, photos, and AI study support.",
+        logoUrl: "",
+        themeColor: "#4f46e5",
+        allowSignups: true,
+        maintenanceMode: false,
+        adminPassword: ""
+      },
+      notices: [
+        {
+          id: "n_welcome",
+          text: "Welcome to Basant Bihari Education! Login or create your free student account to access all video lectures and PDF notes.",
+          pinned: true,
+          createdAt: "Today"
+        }
+      ],
+      media: [],
+      users: [],
+      feedback: []
+    };
+
+    let currentSession = {
+      role: "guest", // "guest" | "student" | "admin"
+      studentId: null,
+      adminPreviewAsStudent: false
+    };
+
+    // =========================================================================
+    // 2. INDEXEDDB OFFLINE CACHE HELPERS
+    // =========================================================================
+    function openCacheDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGet(key) {
+      try {
+        const idb = await openCacheDB();
+        return await new Promise((resolve) => {
+          const tx = idb.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function idbSet(key, val) {
+      try {
+        const idb = await openCacheDB();
+        return await new Promise((resolve) => {
+          const tx = idb.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(val, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch {
+        return false;
+      }
+    }
+
+    async function idbClearAll() {
+      try {
+        const idb = await openCacheDB();
+        return await new Promise((resolve) => {
+          const tx = idb.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch {
+        return false;
+      }
+    }
+
+    async function saveLocalCache() {
+      await idbSet("appData", appData);
+    }
+
+    // =========================================================================
+    // 3. UTILITIES (TOAST, ESCAPE HTML, IMAGE COMPRESSION, VIDEO EMBED)
+    // =========================================================================
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const colors = type === "error"
+        ? "bg-rose-600 text-white"
+        : type === "success"
+          ? "bg-emerald-600 text-white"
+          : "bg-slate-900 dark:bg-white text-white dark:text-slate-900";
+      el.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold pointer-events-auto transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHTML(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function compressImageToDataUrl(file, maxDim = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getEmbedUrl(url = "") {
+      const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
+      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      return null;
+    }
+
+    // =========================================================================
+    // 4. FIREBASE CLOUD SYNC ENGINE (STRICT PATHS + REAL-TIME ONSNAPSHOT)
+    // =========================================================================
+    function pubCol(colName) {
+      return collection(db, "artifacts", appId, "public", "data", colName);
+    }
+    function pubDoc(colName, id) {
+      return doc(db, "artifacts", appId, "public", "data", colName, id);
+    }
+
+    async function cloudSet(colName, id, dataObj) {
+      await saveLocalCache();
+      if (!db || !cloudReady) return;
+      try {
+        await setDoc(pubDoc(colName, id), dataObj, { merge: true });
+      } catch (err) {
+        showToast("Cloud sync warning: Check Firestore Test Mode rules.", "error");
+      }
+    }
+
+    async function cloudDelete(colName, id) {
+      await saveLocalCache();
+      if (!db || !cloudReady) return;
+      try {
+        await deleteDoc(pubDoc(colName, id));
+      } catch (err) {
+        showToast("Cloud delete warning.", "error");
+      }
+    }
+
+    function updateCloudBadge(text, ok) {
+      const badge = document.getElementById("cloud-status-badge");
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = ok
+        ? "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300"
+        : "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300";
+    }
+
+    async function initCloudSync(overrideConfig = null) {
+      unsubscribers.forEach((u) => { try { u(); } catch {} });
+      unsubscribers = [];
+
+      let cfg = overrideConfig;
+      if (!cfg) {
+        const savedCfg = await idbGet("customFirebaseConfig");
+        if (savedCfg && savedCfg.projectId) cfg = savedCfg;
+      }
+      if (!cfg && typeof __firebase_config !== "undefined" && __firebase_config) {
+        try { cfg = JSON.parse(__firebase_config); } catch {}
+      }
+      if (!cfg) {
+        cfg = DEFAULT_FIREBASE_CONFIG;
+      }
+
+      document.getElementById("active-project-id").textContent = cfg.projectId || "basant-bihari-education-2f37c";
+
+      try {
+        const appName = "bbe_" + Date.now();
+        const fbApp = initializeApp(cfg, appName);
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+
+        // Auth before queries (gracefully continues in Test Mode if Anonymous auth is off)
+        try {
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch {
+          // Continue in public Firestore Test Mode
+        }
+
+        cloudReady = true;
+        updateCloudBadge("☁️ Cloud Synced", true);
+        attachRealtimeListeners();
+      } catch (err) {
+        cloudReady = false;
+        updateCloudBadge("Offline Cache Mode", false);
+      }
+    }
+
+    function attachRealtimeListeners() {
+      if (!db || !cloudReady) return;
+
+      // 1. Settings
+      unsubscribers.push(
+        onSnapshot(pubDoc("settings", "main"), (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            if (d.site) Object.assign(appData.site, d.site);
+            saveLocalCache();
+            renderAll();
+          }
+        }, () => updateCloudBadge("Offline Cache Mode", false))
+      );
+
+      // 2. Notices
+      unsubscribers.push(
+        onSnapshot(pubCol("notices"), (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          if (list.length > 0) {
+            list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.ts || 0) - (a.ts || 0));
+            appData.notices = list;
+            saveLocalCache();
+            renderAll();
+          }
+        }, () => {})
+      );
+
+      // 3. Media
+      unsubscribers.push(
+        onSnapshot(pubCol("media"), (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          appData.media = list;
+          saveLocalCache();
+          renderAll();
+        }, () => {})
+      );
+
+      // 4. Students
+      unsubscribers.push(
+        onSnapshot(pubCol("users"), (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          appData.users = list;
+          saveLocalCache();
+          renderAll();
+        }, () => {})
+      );
+
+      // 5. Feedback
+      unsubscribers.push(
+        onSnapshot(pubCol("feedback"), (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          appData.feedback = list;
+          saveLocalCache();
+          renderAll();
+        }, () => {})
+      );
+    }
+
+    // =========================================================================
+    // 5. RENDERING ENGINE (ROLE-BASED VISIBILITY)
+    // =========================================================================
+    function renderBranding() {
+      const s = appData.site;
+      document.documentElement.style.setProperty("--brand-color", s.themeColor || "#4f46e5");
+      document.getElementById("nav-site-name").textContent = s.name || "Basant Bihari Education";
+      document.getElementById("nav-site-subtitle").textContent = s.subtitle || "Secure Digital Learning Portal";
+      document.getElementById("guest-hero-title").textContent = s.heroTitle || "Welcome to Basant Bihari Education";
+      document.getElementById("guest-hero-subtitle").textContent = s.heroSubtitle || "";
+      document.getElementById("footer-brand-name").textContent = s.name || "Basant Bihari Education";
+      document.getElementById("footer-year").textContent = new Date().getFullYear();
+
+      const logoImg = document.getElementById("nav-logo-img");
+      const logoFallback = document.getElementById("nav-logo-fallback");
+      const edPreview = document.getElementById("ed-logo-preview");
+      if (s.logoUrl) {
+        logoImg.src = s.logoUrl;
+        logoImg.classList.remove("hidden");
+        logoFallback.classList.add("hidden");
+        edPreview.src = s.logoUrl;
+        edPreview.classList.remove("hidden");
+      } else {
+        logoImg.classList.add("hidden");
+        logoFallback.classList.remove("hidden");
+        edPreview.classList.add("hidden");
+      }
+
+      // Maintenance banner (hidden for Admin when in Admin Studio)
+      const maintBanner = document.getElementById("maintenance-banner");
+      if (s.maintenanceMode && !(currentSession.role === "admin" && !currentSession.adminPreviewAsStudent)) {
+        maintBanner.classList.remove("hidden");
+      } else {
+        maintBanner.classList.add("hidden");
+      }
+
+      // Signup toggle state
+      const signupDisabled = document.getElementById("signup-disabled-msg");
+      const signupFields = document.getElementById("signup-fields-wrap");
+      if (s.allowSignups === false) {
+        signupDisabled.classList.remove("hidden");
+        signupFields.classList.add("hidden");
+      } else {
+        signupDisabled.classList.add("hidden");
+        signupFields.classList.remove("hidden");
+      }
+    }
+
+    function renderViews() {
+      const vGuest = document.getElementById("view-guest");
+      const vStudent = document.getElementById("view-student");
+      const vAdmin = document.getElementById("view-admin");
+      const btnAdminLogin = document.getElementById("btn-open-admin-login");
+      const btnPreview = document.getElementById("btn-admin-preview-toggle");
+      const btnLogout = document.getElementById("btn-global-logout");
+
+      vGuest.classList.add("hidden");
+      vStudent.classList.add("hidden");
+      vAdmin.classList.add("hidden");
+
+      if (currentSession.role === "guest") {
+        vGuest.classList.remove("hidden");
+        btnAdminLogin.classList.remove("hidden");
+        btnPreview.classList.add("hidden");
+        btnLogout.classList.add("hidden");
+      } else if (currentSession.role === "student" || (currentSession.role === "admin" && currentSession.adminPreviewAsStudent)) {
+        vStudent.classList.remove("hidden");
+        btnAdminLogin.classList.add("hidden");
+        btnLogout.classList.remove("hidden");
+        if (currentSession.role === "admin") {
+          btnPreview.classList.remove("hidden");
+          btnPreview.textContent = "⬅️ Back to Admin Studio";
+        } else {
+          btnPreview.classList.add("hidden");
+        }
+        renderStudentPortal();
+      } else if (currentSession.role === "admin") {
+        vAdmin.classList.remove("hidden");
+        btnAdminLogin.classList.add("hidden");
+        btnPreview.classList.remove("hidden");
+        btnPreview.textContent = "👁 Preview as Student";
+        btnLogout.classList.remove("hidden");
+        renderAdminStudio();
+      }
+    }
+
+    function renderNoticesHtml() {
+      if (!appData.notices.length) {
+        return `<p class="text-xs text-slate-500">No active notices right now.</p>`;
+      }
+      const sorted = [...appData.notices].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      return sorted.map((n) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border ${n.pinned ? "border-amber-300 dark:border-amber-700/70" : "border-slate-200 dark:border-slate-800"}">
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+              ${n.pinned ? '<span class="inline-block mr-1 text-amber-500 font-bold">📌</span>' : ""}${escapeHTML(n.text)}
+            </p>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1.5">${escapeHTML(n.createdAt || "Live")}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderStudentPortal() {
+      const student = appData.users.find((u) => u.id === currentSession.studentId);
+      const displayName = student ? student.name : (currentSession.role === "admin" ? "Admin (Preview)" : "Student");
+      document.getElementById("student-welcome-name").textContent = displayName;
+
+      // Student Settings fields
+      document.getElementById("st-set-identifier").textContent = student ? student.identifier : "Admin Preview Mode";
+      document.getElementById("st-set-joined").textContent = student ? (student.joinedAt || "Active") : "Preview";
+      document.getElementById("st-set-name").value = student ? student.name : "Admin Preview";
+
+      // Notices
+      document.getElementById("student-notices-list").innerHTML = renderNoticesHtml();
+
+      // Videos
+      const videos = appData.media.filter((m) => m.type === "video");
+      const vGrid = document.getElementById("student-videos-grid");
+      if (!videos.length) {
+        vGrid.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500">No video lectures uploaded yet. Check back soon!</div>`;
+      } else {
+        vGrid.innerHTML = videos.map((v) => {
+          const embed = getEmbedUrl(v.url);
+          const playerHtml = embed
+            ? `<iframe src="${escapeHTML(embed)}" class="w-full aspect-video rounded-xl border-0 bg-black" allowfullscreen></iframe>`
+            : `<video controls class="w-full aspect-video rounded-xl bg-black" src="${escapeHTML(v.url)}"></video>`;
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col gap-3 shadow-sm">
+              ${playerHtml}
+              <div>
+                <h4 class="font-bold text-sm sm:text-base">${escapeHTML(v.title)}</h4>
+                ${v.desc ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHTML(v.desc)}</p>` : ""}
+              </div>
+              <div class="mt-auto pt-2 flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-400">${escapeHTML(v.createdAt || "")}</span>
+                <a href="${escapeHTML(v.url)}" target="_blank" rel="noopener" download class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:opacity-80">
+                  ⬇️ Open / Download
+                </a>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // PDFs & Photos
+      const docs = appData.media.filter((m) => m.type === "pdf" || m.type === "photo");
+      const dGrid = document.getElementById("student-docs-grid");
+      if (!docs.length) {
+        dGrid.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500">No PDFs or photos uploaded yet.</div>`;
+      } else {
+        dGrid.innerHTML = docs.map((d) => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col gap-3 shadow-sm">
+            ${d.type === "photo"
+              ? `<img src="${escapeHTML(d.url)}" alt="${escapeHTML(d.title)}" class="w-full h-40 object-cover rounded-xl bg-slate-100 dark:bg-slate-800" />`
+              : `<div class="w-full h-40 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 flex flex-col items-center justify-center text-indigo-600 dark:text-indigo-400"><span class="text-4xl">📄</span><span class="text-xs font-bold mt-1">PDF Document</span></div>`
+            }
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${d.type}</span>
+              <h4 class="font-bold text-sm mt-1.5">${escapeHTML(d.title)}</h4>
+              ${d.desc ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHTML(d.desc)}</p>` : ""}
+            </div>
+            <div class="mt-auto pt-2 flex flex-wrap gap-2">
+              <button data-view-doc="${d.id}" class="flex-1 py-2 rounded-xl brand-bg text-white text-xs font-bold">👁 View / Print</button>
+              <a href="${escapeHTML(d.url)}" download="${escapeHTML(d.title)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">⬇️</a>
+            </div>
+          </div>
+        `).join("");
+
+        document.querySelectorAll("[data-view-doc]").forEach((btn) => {
+          btn.onclick = () => openMediaViewer(btn.dataset.viewDoc);
+        });
+      }
+    }
+
+    function renderAdminStudio() {
+      // Analytics
+      document.getElementById("stat-students").textContent = appData.users.length;
+      document.getElementById("stat-media").textContent = appData.media.length;
+      document.getElementById("stat-notices").textContent = appData.notices.length;
+      document.getElementById("stat-reports").textContent = appData.feedback.filter((f) => !f.resolved).length;
+
+      // Media List
+      const mList = document.getElementById("admin-media-list");
+      mList.innerHTML = appData.media.length
+        ? appData.media.map((m) => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">${m.type}</span>
+                <p class="font-bold text-xs sm:text-sm truncate mt-1">${escapeHTML(m.title)}</p>
+              </div>
+              <button data-del-media="${m.id}" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold shrink-0">Delete</button>
+            </div>
+          `).join("")
+        : `<p class="text-xs text-slate-500">No materials published yet.</p>`;
+
+      document.querySelectorAll("[data-del-media]").forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delMedia;
+          appData.media = appData.media.filter((x) => x.id !== id);
+          await cloudDelete("media", id);
+          renderAll();
+          showToast("Material deleted.");
+        };
+      });
+
+      // Notices List (Edit + Pin + Delete)
+      const nList = document.getElementById("admin-notices-list");
+      nList.innerHTML = appData.notices.length
+        ? appData.notices.map((n) => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs flex-1 min-w-[180px]">${n.pinned ? "📌 " : ""}${escapeHTML(n.text)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-edit-notice="${n.id}" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-bold">Edit</button>
+                <button data-pin-notice="${n.id}" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-bold">${n.pinned ? "Unpin" : "Pin"}</button>
+                <button data-del-notice="${n.id}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">Delete</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p class="text-xs text-slate-500">No notices yet.</p>`;
+
+      document.querySelectorAll("[data-edit-notice]").forEach((btn) => {
+        btn.onclick = () => {
+          const item = appData.notices.find((x) => x.id === btn.dataset.editNotice);
+          if (!item) return;
+          document.getElementById("notice-edit-id").value = item.id;
+          document.getElementById("notice-text").value = item.text;
+          document.getElementById("notice-pinned").checked = !!item.pinned;
+          document.getElementById("btn-notice-submit").textContent = "Update Notice";
+          document.getElementById("btn-notice-cancel").classList.remove("hidden");
+        };
+      });
+
+      document.querySelectorAll("[data-pin-notice]").forEach((btn) => {
+        btn.onclick = async () => {
+          const item = appData.notices.find((x) => x.id === btn.dataset.pinNotice);
+          if (!item) return;
+          item.pinned = !item.pinned;
+          await cloudSet("notices", item.id, item);
+          renderAll();
+          showToast(item.pinned ? "Notice pinned!" : "Notice unpinned.");
+        };
+      });
+
+      document.querySelectorAll("[data-del-notice]").forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delNotice;
+          appData.notices = appData.notices.filter((x) => x.id !== id);
+          await cloudDelete("notices", id);
+          renderAll();
+          showToast("Notice deleted.");
+        };
+      });
+
+      // Students List
+      const sList = document.getElementById("admin-students-list");
+      sList.innerHTML = appData.users.length
+        ? appData.users.map((u) => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <p class="font-bold truncate">${escapeHTML(u.name)}</p>
+                <p class="text-slate-500 truncate">${escapeHTML(u.identifier)} • Joined ${escapeHTML(u.joinedAt || "")}</p>
+              </div>
+              <button data-del-student="${u.id}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold shrink-0">Delete</button>
+            </div>
+          `).join("")
+        : `<p class="text-xs text-slate-500">No registered students yet.</p>`;
+
+      document.querySelectorAll("[data-del-student]").forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delStudent;
+          appData.users = appData.users.filter((x) => x.id !== id);
+          await cloudDelete("users", id);
+          renderAll();
+          showToast("Student account deleted.");
+        };
+      });
+
+      // Feedback List
+      const fList = document.getElementById("admin-feedback-list");
+      fList.innerHTML = appData.feedback.length
+        ? appData.feedback.map((f) => `
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold">${escapeHTML(f.studentName || "Student")} <span class="font-normal text-slate-500">(${escapeHTML(f.category || "Feedback")})</span></span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${f.resolved ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}">${f.resolved ? "Resolved" : "Pending"}</span>
+              </div>
+              <p class="text-xs text-slate-700 dark:text-slate-300">${escapeHTML(f.message)}</p>
+              <div class="flex items-center gap-2 pt-1">
+                <button data-resolve-fb="${f.id}" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold">${f.resolved ? "Mark Pending" : "Mark Resolved"}</button>
+                <button data-del-fb="${f.id}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">Delete</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p class="text-xs text-slate-500">No student feedback or doubts yet.</p>`;
+
+      document.querySelectorAll("[data-resolve-fb]").forEach((btn) => {
+        btn.onclick = async () => {
+          const item = appData.feedback.find((x) => x.id === btn.dataset.resolveFb);
+          if (!item) return;
+          item.resolved = !item.resolved;
+          await cloudSet("feedback", item.id, item);
+          renderAll();
+          showToast("Report status updated.");
+        };
+      });
+
+      document.querySelectorAll("[data-del-fb]").forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delFb;
+          appData.feedback = appData.feedback.filter((x) => x.id !== id);
+          await cloudDelete("feedback", id);
+          renderAll();
+          showToast("Feedback deleted.");
+        };
+      });
+
+      // Populate Site & Theme Inputs
+      document.getElementById("ed-site-name").value = appData.site.name || "";
+      document.getElementById("ed-site-subtitle").value = appData.site.subtitle || "";
+      document.getElementById("ed-hero-title").value = appData.site.heroTitle || "";
+      document.getElementById("ed-hero-subtitle").value = appData.site.heroSubtitle || "";
+      document.getElementById("ed-theme-color").value = appData.site.themeColor || "#4f46e5";
+      document.getElementById("ed-theme-hex").textContent = appData.site.themeColor || "#4f46e5";
+
+      // Populate Admin Settings Toggles
+      document.getElementById("toggle-allow-signups").checked = appData.site.allowSignups !== false;
+      document.getElementById("toggle-maintenance").checked = !!appData.site.maintenanceMode;
+    }
+
+    function renderAll() {
+      renderBranding();
+      document.getElementById("guest-notices-list").innerHTML = renderNoticesHtml();
+      renderViews();
+    }
+
+    // =========================================================================
+    // 6. MEDIA VIEWER & PRINT
+    // =========================================================================
+    function openMediaViewer(id) {
+      const item = appData.media.find((m) => m.id === id);
+      if (!item) return;
+      document.getElementById("viewer-title").textContent = item.title;
+      const dlBtn = document.getElementById("btn-viewer-download");
+      dlBtn.href = item.url;
+      dlBtn.setAttribute("download", item.title);
+
+      const printArea = document.getElementById("print-area");
+      if (item.type === "photo") {
+        printArea.innerHTML = `<img src="${escapeHTML(item.url)}" alt="${escapeHTML(item.title)}" class="max-w-full max-h-[70vh] rounded-xl shadow" />`;
+      } else {
+        const driveEmbed = getEmbedUrl(item.url);
+        const src = driveEmbed || item.url;
+        printArea.innerHTML = `
+          <div class="w-full h-[65vh] flex flex-col">
+            <iframe src="${escapeHTML(src)}" class="w-full flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white"></iframe>
+            <p class="text-[11px] text-slate-500 text-center mt-2">If PDF does not preview on mobile, tap Download above.</p>
+          </div>
+        `;
+      }
+      document.getElementById("modal-media-viewer").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-close-viewer").onclick = () => {
+      document.getElementById("modal-media-viewer").classList.add("hidden");
+    };
+    document.getElementById("btn-viewer-print").onclick = () => window.print();
+
+    // =========================================================================
+    // 7. EVENT LISTENERS (AUTH, TABS, FORMS, SETTINGS)
+    // =========================================================================
+
+    // Dark / Light Theme
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      idbSet("themePref", isDark ? "dark" : "light");
+    }
+    document.getElementById("btn-theme-toggle").onclick = toggleTheme;
+    document.getElementById("st-btn-toggle-theme").onclick = toggleTheme;
+
+    // Guest Auth Tabs
+    const tabLogin = document.getElementById("tab-student-login");
+    const tabSignup = document.getElementById("tab-student-signup");
+    const formLogin = document.getElementById("form-student-login");
+    const formSignup = document.getElementById("form-student-signup");
+
+    tabLogin.onclick = () => {
+      tabLogin.className = "py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white transition";
+      tabSignup.className = "py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 transition";
+      formLogin.classList.remove("hidden");
+      formSignup.classList.add("hidden");
+    };
+    tabSignup.onclick = () => {
+      tabSignup.className = "py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white transition";
+      tabLogin.className = "py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 transition";
+      formSignup.classList.remove("hidden");
+      formLogin.classList.add("hidden");
+    };
+
+    // Student Login Submit
+    formLogin.onsubmit = (e) => {
+      e.preventDefault();
+      const idf = document.getElementById("login-identifier").value.trim().toLowerCase();
+      const pwd = document.getElementById("login-password").value;
+      const found = appData.users.find((u) => u.identifier.toLowerCase() === idf && u.password === pwd);
+      if (!found) {
+        showToast("Invalid credentials. Please check or create an account.", "error");
+        return;
+      }
+      currentSession = { role: "student", studentId: found.id, adminPreviewAsStudent: false };
+      formLogin.reset();
+      renderAll();
+      showToast(`Welcome back, ${found.name}!`, "success");
+    };
+
+    // Student Sign Up Submit
+    formSignup.onsubmit = async (e) => {
+      e.preventDefault();
+      if (appData.site.allowSignups === false) {
+        showToast("New signups are currently disabled by Admin.", "error");
+        return;
+      }
+      const name = document.getElementById("signup-name").value.trim();
+      const idf = document.getElementById("signup-identifier").value.trim();
+      const pwd = document.getElementById("signup-password").value;
+
+      if (appData.users.some((u) => u.identifier.toLowerCase() === idf.toLowerCase())) {
+        showToast("Account already exists! Please login.", "error");
+        return;
+      }
+      const newStudent = {
+        id: "st_" + Date.now(),
+        name,
+        identifier: idf,
+        password: pwd,
+        joinedAt: new Date().toLocaleDateString(),
+        ts: Date.now()
+      };
+      appData.users.unshift(newStudent);
+      await cloudSet("users", newStudent.id, newStudent);
+      currentSession = { role: "student", studentId: newStudent.id, adminPreviewAsStudent: false };
+      formSignup.reset();
+      renderAll();
+      showToast("Account created! Welcome to the portal.", "success");
+    };
+
+    // Admin Login Modal
+    document.getElementById("btn-open-admin-login").onclick = () => {
+      document.getElementById("modal-admin-login").classList.remove("hidden");
+    };
+    document.getElementById("btn-close-admin-modal").onclick = () => {
+      document.getElementById("modal-admin-login").classList.add("hidden");
+    };
+
+    document.getElementById("form-admin-login").onsubmit = (e) => {
+      e.preventDefault();
+      const u = document.getElementById("admin-username").value.trim();
+      const p = document.getElementById("admin-password").value;
+      const validUser = u === "Basant×Bihari" || u.toLowerCase() === "basantxbihari";
+      const activePass = appData.site.adminPassword || "Basant70@@##";
+      if (validUser && p === activePass) {
+        currentSession = { role: "admin", studentId: null, adminPreviewAsStudent: false };
+        document.getElementById("form-admin-login").reset();
+        document.getElementById("modal-admin-login").classList.add("hidden");
+        renderAll();
+        showToast("Admin Studio Unlocked!", "success");
+      } else {
+        showToast("Incorrect Admin Username or Password.", "error");
+      }
+    };
+
+    // Admin Preview Toggle & Global Logout
+    document.getElementById("btn-admin-preview-toggle").onclick = () => {
+      currentSession.adminPreviewAsStudent = !currentSession.adminPreviewAsStudent;
+      renderAll();
+    };
+
+    function doLogout() {
+      currentSession = { role: "guest", studentId: null, adminPreviewAsStudent: false };
+      renderAll();
+      showToast("Logged out successfully.");
+    }
+    document.getElementById("btn-global-logout").onclick = doLogout;
+    document.getElementById("st-btn-logout").onclick = doLogout;
+
+    // Student Tab Switching
+    document.querySelectorAll(".st-tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.stTab;
+        document.querySelectorAll(".st-tab-btn").forEach((b) => {
+          b.className = "st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition";
+        });
+        btn.className = "st-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap brand-bg text-white shadow-sm transition";
+        document.querySelectorAll(".st-panel").forEach((p) => p.classList.add("hidden"));
+        document.getElementById(`st-panel-${target}`).classList.remove("hidden");
+      };
+    });
+
+    // Admin Tab Switching
+    document.querySelectorAll(".ad-tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.adTab;
+        document.querySelectorAll(".ad-tab-btn").forEach((b) => {
+          b.className = "ad-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300";
+        });
+        btn.className = "ad-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap brand-bg text-white shadow-sm";
+        document.querySelectorAll(".ad-panel").forEach((p) => p.classList.add("hidden"));
+        document.getElementById(`ad-panel-${target}`).classList.remove("hidden");
+      };
+    });
+
+    // Student AI Helper Bot
+    document.getElementById("form-ai-chat").onsubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById("ai-chat-input");
+      const q = input.value.trim();
+      if (!q) return;
+      const box = document.getElementById("ai-chat-messages");
+      box.innerHTML += `<div class="p-3 rounded-xl brand-bg text-white max-w-[85%] ml-auto">${escapeHTML(q)}</div>`;
+      input.value = "";
+
+      const lower = q.toLowerCase();
+      let reply = "Aap 'Video Lectures' tab me classes dekh sakte hain aur 'PDFs & Photos' tab me notes view, download aur print kar sakte hain. Kisi khas topic ke liye bagal wale form se Admin ko message bhej dein!";
+      if (lower.includes("pdf") || lower.includes("note") || lower.includes("download") || lower.includes("print")) {
+        reply = "PDF ya Photo download karne ke liye 'PDFs & Photos' tab kholein, 'View / Print' par tap karein aur upar diye gaye Print ya Download button ka upyog karein.";
+      } else if (lower.includes("video") || lower.includes("lecture") || lower.includes("class")) {
+        reply = "Saare Video Lectures aapko 'Video Lectures' tab me milenge. Aap unhe yahin play kar sakte hain ya Open/Download kar sakte hain.";
+      } else if (lower.includes("password") || lower.includes("name") || lower.includes("setting")) {
+        reply = "Apna naam, password, dark mode ya font size badalne ke liye '⚙️ Settings' tab par jayein.";
+      }
+      setTimeout(() => {
+        box.innerHTML += `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 max-w-[85%]">${reply}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 300);
+    };
+
+    // Student Feedback Submit
+    document.getElementById("form-student-feedback").onsubmit = async (e) => {
+      e.preventDefault();
+      const student = appData.users.find((u) => u.id === currentSession.studentId);
+      const fb = {
+        id: "fb_" + Date.now(),
+        studentName: student ? student.name : "Student",
+        category: document.getElementById("fb-category").value,
+        message: document.getElementById("fb-message").value.trim(),
+        resolved: false,
+        ts: Date.now()
+      };
+      appData.feedback.unshift(fb);
+      await cloudSet("feedback", fb.id, fb);
+      e.target.reset();
+      showToast("Your message has been sent to Admin!", "success");
+    };
+
+    // Student Settings: Update Profile & Password
+    document.getElementById("form-st-update-profile").onsubmit = async (e) => {
+      e.preventDefault();
+      const student = appData.users.find((u) => u.id === currentSession.studentId);
+      if (!student) {
+        showToast("Preview mode changes are not saved.", "info");
+        return;
+      }
+      student.name = document.getElementById("st-set-name").value.trim();
+      const newPwd = document.getElementById("st-set-password").value;
+      if (newPwd) student.password = newPwd;
+      await cloudSet("users", student.id, student);
+      document.getElementById("st-set-password").value = "";
+      renderAll();
+      showToast("Profile updated & synced!", "success");
+    };
+
+    // Student Settings: Font Size
+    document.getElementById("st-font-normal").onclick = () => {
+      document.body.classList.remove("font-large");
+      idbSet("fontPref", "normal");
+      showToast("Font size set to Normal.");
+    };
+    document.getElementById("st-font-large").onclick = () => {
+      document.body.classList.add("font-large");
+      idbSet("fontPref", "large");
+      showToast("Font size set to Large.");
+    };
+
+    // Admin: Publish Media
+    document.getElementById("form-admin-media").onsubmit = async (e) => {
+      e.preventDefault();
+      const type = document.getElementById("media-type").value;
+      const title = document.getElementById("media-title").value.trim();
+      const desc = document.getElementById("media-desc").value.trim();
+      let url = document.getElementById("media-url").value.trim();
+      const fileInput = document.getElementById("media-file");
+      const file = fileInput.files[0];
+
+      if (!url && !file) {
+        showToast("Please provide a URL or select a file.", "error");
+        return;
+      }
+      if (file) {
+        if (type === "photo" || file.type.startsWith("image/")) {
+          url = await compressImageToDataUrl(file, 900, 0.72);
+        } else {
+          if (file.size > 720 * 1024) {
+            showToast("Large file! Upload to Google Drive/YouTube and paste link for instant sync.", "error");
+            return;
+          }
+          url = await fileToDataUrl(file);
+        }
+      }
+
+      const item = {
+        id: "m_" + Date.now(),
+        type,
+        title,
+        desc,
+        url,
+        createdAt: new Date().toLocaleDateString(),
+        ts: Date.now()
+      };
+      appData.media.unshift(item);
+      await cloudSet("media", item.id, item);
+      e.target.reset();
+      renderAll();
+      showToast("Published to all students!", "success");
+    };
+
+    // Admin: Publish / Edit Notice
+    document.getElementById("form-admin-notice").onsubmit = async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("notice-edit-id").value;
+      const text = document.getElementById("notice-text").value.trim();
+      const pinned = document.getElementById("notice-pinned").checked;
+
+      if (editId) {
+        const existing = appData.notices.find((n) => n.id === editId);
+        if (existing) {
+          existing.text = text;
+          existing.pinned = pinned;
+          await cloudSet("notices", existing.id, existing);
+        }
+      } else {
+        const n = {
+          id: "n_" + Date.now(),
+          text,
+          pinned,
+          createdAt: new Date().toLocaleDateString(),
+          ts: Date.now()
+        };
+        appData.notices.unshift(n);
+        await cloudSet("notices", n.id, n);
+      }
+
+      document.getElementById("notice-edit-id").value = "";
+      document.getElementById("btn-notice-submit").textContent = "Publish Notice";
+      document.getElementById("btn-notice-cancel").classList.add("hidden");
+      e.target.reset();
+      renderAll();
+      showToast("Notice synced to all devices!", "success");
+    };
+
+    document.getElementById("btn-notice-cancel").onclick = () => {
+      document.getElementById("notice-edit-id").value = "";
+      document.getElementById("form-admin-notice").reset();
+      document.getElementById("btn-notice-submit").textContent = "Publish Notice";
+      document.getElementById("btn-notice-cancel").classList.add("hidden");
+    };
+
+    // Admin: Site & Theme Save
+    document.getElementById("ed-theme-color").oninput = (e) => {
+      document.getElementById("ed-theme-hex").textContent = e.target.value;
+    };
+
+    document.getElementById("ed-logo-file").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      appData.site.logoUrl = await compressImageToDataUrl(f, 256, 0.78);
+      await cloudSet("settings", "main", { site: appData.site });
+      renderAll();
+      showToast("Logo compressed & synced to Cloud!", "success");
+    };
+
+    document.getElementById("btn-remove-logo").onclick = async () => {
+      appData.site.logoUrl = "";
+      await cloudSet("settings", "main", { site: appData.site });
+      renderAll();
+      showToast("Logo removed.");
+    };
+
+    document.getElementById("form-admin-site").onsubmit = async (e) => {
+      e.preventDefault();
+      appData.site.name = document.getElementById("ed-site-name").value.trim() || "Basant Bihari Education";
+      appData.site.subtitle = document.getElementById("ed-site-subtitle").value.trim();
+      appData.site.heroTitle = document.getElementById("ed-hero-title").value.trim();
+      appData.site.heroSubtitle = document.getElementById("ed-hero-subtitle").value.trim();
+      appData.site.themeColor = document.getElementById("ed-theme-color").value;
+      await cloudSet("settings", "main", { site: appData.site });
+      renderAll();
+      showToast("Site branding synced to all devices!", "success");
+    };
+
+    // Admin Settings: Change Password
+    document.getElementById("form-admin-password").onsubmit = async (e) => {
+      e.preventDefault();
+      const newPass = document.getElementById("ad-new-password").value.trim();
+      if (newPass.length < 6) {
+        showToast("Password must be at least 6 characters.", "error");
+        return;
+      }
+      appData.site.adminPassword = newPass;
+      await cloudSet("settings", "main", { site: appData.site });
+      e.target.reset();
+      showToast("Admin password updated & synced!", "success");
+    };
+
+    // Admin Settings: Access Toggles
+    document.getElementById("toggle-allow-signups").onchange = async (e) => {
+      appData.site.allowSignups = e.target.checked;
+      await cloudSet("settings", "main", { site: appData.site });
+      renderAll();
+      showToast(e.target.checked ? "Student signups enabled." : "Student signups paused.");
+    };
+
+    document.getElementById("toggle-maintenance").onchange = async (e) => {
+      appData.site.maintenanceMode = e.target.checked;
+      await cloudSet("settings", "main", { site: appData.site });
+      renderAll();
+      showToast(e.target.checked ? "Maintenance Mode ON." : "Maintenance Mode OFF.");
+    };
+
+    // Admin Settings: Cloud Config Override & Reset
+    document.getElementById("btn-save-cloud-config").onclick = async () => {
+      const raw = document.getElementById("cloud-config-input").value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) throw new Error("Missing keys");
+        await idbSet("customFirebaseConfig", parsed);
+        await initCloudSync(parsed);
+        showToast("Custom Firebase Config saved & connected!", "success");
+      } catch {
+        showToast("Invalid JSON format. Check quotes around keys.", "error");
+      }
+    };
+
+    document.getElementById("btn-reset-cloud-config").onclick = async () => {
+      await idbSet("customFirebaseConfig", null);
+      document.getElementById("cloud-config-input").value = "";
+      await initCloudSync(DEFAULT_FIREBASE_CONFIG);
+      showToast("Reset to default Firebase config.", "success");
+    };
+
+    // Admin Settings: Export JSON Backup & Clear Cache
+    document.getElementById("btn-export-backup").onclick = () => {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `basant-bihari-education-backup-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON downloaded!", "success");
+    };
+
+    document.getElementById("btn-clear-cache").onclick = async () => {
+      await idbClearAll();
+      showToast("Local cache cleared. Cloud data remains safe.");
+    };
+
+    // =========================================================================
+    // 8. BOOTSTRAP APPLICATION
+    // =========================================================================
+    async function boot() {
+      const themePref = await idbGet("themePref");
+      if (themePref === "dark") document.documentElement.classList.add("dark");
+
+      const fontPref = await idbGet("fontPref");
+      if (fontPref === "large") document.body.classList.add("font-large");
+
+      const cached = await idbGet("appData");
+      if (cached && cached.site) {
+        Object.assign(appData.site, cached.site);
+        if (Array.isArray(cached.notices) && cached.notices.length) appData.notices = cached.notices;
+        if (Array.isArray(cached.media)) appData.media = cached.media;
+        if (Array.isArray(cached.users)) appData.users = cached.users;
+        if (Array.isArray(cached.feedback)) appData.feedback = cached.feedback;
+      }
+
+      renderAll();
+      await initCloudSync();
+    }
+
+    boot();
+  </script>
+</body>
+</html>
