@@ -579,10 +579,38 @@
 
           <!-- Change Admin Password -->
           <form id="form-admin-password" class="space-y-3 pb-4 border-b border-slate-200 dark:border-slate-800">
-            <label class="block text-xs font-semibold">Change Admin Password (Synced to Cloud)</label>
-            <div class="flex gap-2">
-              <input id="ad-new-password" type="password" required minlength="6" placeholder="New Admin Password (min 6 chars)" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
-              <button type="submit" class="px-4 py-2 rounded-xl brand-bg text-white font-bold text-xs shrink-0">Update</button>
+            <label class="block text-xs font-semibold">Admin Login ID & Password (Synced to Cloud)</label>
+            <p class="text-[11px] text-slate-500">Update your Admin Username, Alternate Mobile ID, or Password securely. Changes sync immediately across all devices.</p>
+            <div>
+              <label class="block text-[11px] font-semibold mb-1">Current Password *</label>
+              <input id="ad-current-password" type="password" required placeholder="Enter current password to verify" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">New Admin Username / ID *</label>
+                <input id="ad-new-username" type="text" required placeholder="e.g. Basant×Bihari" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">New Mobile / Alternate ID (Private)</label>
+                <input id="ad-new-mobile" type="text" placeholder="Optional alternate login ID" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">New Password (leave blank to keep current)</label>
+                <div class="relative">
+                  <input id="ad-new-password" type="password" minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2 pr-14 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+                  <button id="btn-toggle-ad-new-pass" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 px-1.5 py-0.5">Show</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Confirm New Password</label>
+                <input id="ad-confirm-password" type="password" minlength="6" placeholder="Re-enter new password" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="submit" class="px-4 py-2 rounded-xl brand-bg text-white font-bold text-xs shrink-0">Save New Admin Credentials</button>
+              <button id="btn-reset-admin-creds" type="button" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs shrink-0">Reset to Default</button>
             </div>
           </form>
 
@@ -730,6 +758,8 @@
         themeColor: "#4f46e5",
         allowSignups: true,
         maintenanceMode: false,
+        adminUsername: "Basant×Bihari",
+        adminMobile: "7070797646",
         adminPassword: ""
       },
       notices: [
@@ -1363,6 +1393,8 @@
       // Populate Admin Settings Toggles
       document.getElementById("toggle-allow-signups").checked = appData.site.allowSignups !== false;
       document.getElementById("toggle-maintenance").checked = !!appData.site.maintenanceMode;
+      document.getElementById("ad-new-username").value = appData.site.adminUsername || "Basant×Bihari";
+      document.getElementById("ad-new-mobile").value = appData.site.adminMobile || "7070797646";
     }
 
     function renderAll() {
@@ -1493,7 +1525,9 @@
       e.preventDefault();
       const u = document.getElementById("admin-username").value.trim();
       const p = document.getElementById("admin-password").value;
-      const validUser = u === "Basant×Bihari" || u.toLowerCase() === "basantxbihari";
+      const savedUser = (appData.site.adminUsername || "Basant×Bihari").trim();
+      const savedMobile = (appData.site.adminMobile || "7070797646").trim();
+      const validUser = u === savedUser || u.toLowerCase() === savedUser.toLowerCase() || (savedMobile && u === savedMobile);
       const activePass = appData.site.adminPassword || "Basant70@@##";
       if (validUser && p === activePass) {
         currentSession = { role: "admin", studentId: null, adminPreviewAsStudent: false };
@@ -1691,9 +1725,10 @@
       document.getElementById("btn-notice-cancel").classList.add("hidden");
       e.target.reset();
       renderAll();
-      showToast("Notice synced to all devices!", "success");
+      showToast(editId ? "Notice updated & synced!" : "Notice published!", "success");
     };
 
+    // Admin: Cancel Notice Edit
     document.getElementById("btn-notice-cancel").onclick = () => {
       document.getElementById("notice-edit-id").value = "";
       document.getElementById("form-admin-notice").reset();
@@ -1701,25 +1736,35 @@
       document.getElementById("btn-notice-cancel").classList.add("hidden");
     };
 
-    // Admin: Site & Theme Save
+    // Admin: Site & Theme Live Color & Logo Handlers
     document.getElementById("ed-theme-color").oninput = (e) => {
-      document.getElementById("ed-theme-hex").textContent = e.target.value;
+      const hex = e.target.value;
+      document.getElementById("ed-theme-hex").textContent = hex;
+      document.documentElement.style.setProperty("--brand-color", hex);
     };
 
     document.getElementById("ed-logo-file").onchange = async (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      appData.site.logoUrl = await compressImageToDataUrl(f, 256, 0.78);
-      await cloudSet("settings", "main", { site: appData.site });
-      renderAll();
-      showToast("Logo compressed & synced to Cloud!", "success");
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageToDataUrl(file, 320, 0.8);
+        appData.site.logoUrl = compressed;
+        const preview = document.getElementById("ed-logo-preview");
+        preview.src = compressed;
+        preview.classList.remove("hidden");
+        showToast("Logo compressed & ready! Click Save to sync.", "info");
+      } catch {
+        showToast("Could not process logo image.", "error");
+      }
     };
 
     document.getElementById("btn-remove-logo").onclick = async () => {
       appData.site.logoUrl = "";
+      document.getElementById("ed-logo-file").value = "";
+      document.getElementById("ed-logo-preview").classList.add("hidden");
       await cloudSet("settings", "main", { site: appData.site });
       renderAll();
-      showToast("Logo removed.");
+      showToast("Custom logo removed.");
     };
 
     document.getElementById("form-admin-site").onsubmit = async (e) => {
@@ -1728,24 +1773,73 @@
       appData.site.subtitle = document.getElementById("ed-site-subtitle").value.trim();
       appData.site.heroTitle = document.getElementById("ed-hero-title").value.trim();
       appData.site.heroSubtitle = document.getElementById("ed-hero-subtitle").value.trim();
-      appData.site.themeColor = document.getElementById("ed-theme-color").value;
+      appData.site.themeColor = document.getElementById("ed-theme-color").value || "#4f46e5";
       await cloudSet("settings", "main", { site: appData.site });
       renderAll();
-      showToast("Site branding synced to all devices!", "success");
+      showToast("Branding & theme synced to all devices!", "success");
     };
 
-    // Admin Settings: Change Password
+    // Admin Settings: Show/Hide New Password Toggle
+    document.getElementById("btn-toggle-ad-new-pass").onclick = () => {
+      const inp = document.getElementById("ad-new-password");
+      const btn = document.getElementById("btn-toggle-ad-new-pass");
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "Hide";
+      } else {
+        inp.type = "password";
+        btn.textContent = "Show";
+      }
+    };
+
+    // Admin Settings: Change Admin ID & Password
     document.getElementById("form-admin-password").onsubmit = async (e) => {
       e.preventDefault();
-      const newPass = document.getElementById("ad-new-password").value.trim();
-      if (newPass.length < 6) {
-        showToast("Password must be at least 6 characters.", "error");
+      const curPass = document.getElementById("ad-current-password").value;
+      const activePass = appData.site.adminPassword || "Basant70@@##";
+      if (curPass !== activePass) {
+        showToast("Current password is incorrect.", "error");
         return;
       }
-      appData.site.adminPassword = newPass;
+      const newUser = document.getElementById("ad-new-username").value.trim();
+      const newMobile = document.getElementById("ad-new-mobile").value.trim();
+      const newPass = document.getElementById("ad-new-password").value;
+      const confirmPass = document.getElementById("ad-confirm-password").value;
+
+      if (!newUser) {
+        showToast("Admin Username cannot be empty.", "error");
+        return;
+      }
+      if (newPass) {
+        if (newPass.length < 6) {
+          showToast("New password must be at least 6 characters.", "error");
+          return;
+        }
+        if (newPass !== confirmPass) {
+          showToast("New password and confirm password do not match.", "error");
+          return;
+        }
+        appData.site.adminPassword = newPass;
+      }
+
+      appData.site.adminUsername = newUser;
+      appData.site.adminMobile = newMobile;
       await cloudSet("settings", "main", { site: appData.site });
-      e.target.reset();
-      showToast("Admin password updated & synced!", "success");
+      document.getElementById("ad-current-password").value = "";
+      document.getElementById("ad-new-password").value = "";
+      document.getElementById("ad-confirm-password").value = "";
+      renderAll();
+      showToast("Admin ID & Password updated & synced to Cloud!", "success");
+    };
+
+    // Admin Settings: Reset Admin Credentials to Default
+    document.getElementById("btn-reset-admin-creds").onclick = async () => {
+      appData.site.adminUsername = "Basant×Bihari";
+      appData.site.adminMobile = "7070797646";
+      appData.site.adminPassword = "";
+      await cloudSet("settings", "main", { site: appData.site });
+      renderAll();
+      showToast("Admin credentials reset to default.", "success");
     };
 
     // Admin Settings: Access Toggles
